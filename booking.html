@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment - AutoSphere</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">AutoSphere</div>
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="cars.html">Cars</a>
+      <a href="booking.html">Book Appointment</a>
+    </div>
+    <div class="user-info">
+      <span class="user-name" id="userName"></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Booking Section -->
+  <section class="booking-section">
+    <div class="booking-container">
+      <h2>Book Your Appointment</h2>
+      <form id="bookingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="bookingName" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="bookingEmail" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="bookingPhone" required>
+          </div>
+          <div class="form-group">
+            <label>Preferred Date</label>
+            <input type="date" id="bookingDate" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Select Car</label>
+          <select id="bookingCar" required>
+            <option value="Audi A4 2023">Audi A4 2023 - ₹42,00,000</option>
+            <option value="BMW M3">BMW M3 - ₹55,00,000</option>
+            <option value="Mercedes C-Class">Mercedes C-Class - ₹50,00,000</option>
+            <option value="Tesla Model 3">Tesla Model 3 - ₹48,00,000</option>
+            <option value="Porsche 911">Porsche 911 - ₹1,85,00,000</option>
+            <option value="Audi Q7">Audi Q7 - ₹88,00,000</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Additional Notes</label>
+          <textarea id="bookingNotes" placeholder="Any specific requirements..."></textarea>
+        </div>
+        <button type="submit" class="auth-btn">Book Appointment</button>
+        <div class="success-message" id="successMessage">
+          ✓ Appointment booked successfully! We'll contact you soon.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    // Check if user is logged in
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user) {
+      window.location.href = 'signin.html';
+    } else {
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('bookingName').value = user.name;
+      document.getElementById('bookingEmail').value = user.email;
+      if (user.phone) {
+        document.getElementById('bookingPhone').value = user.phone;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'signin.html';
+    }
+
+    // Set min date for booking
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookingDate').setAttribute('min', today);
+
+    // Pre-select car if coming from car details
+    const selectedCar = localStorage.getItem('selectedCar');
+    if (selectedCar) {
+      document.getElementById('bookingCar').value = selectedCar;
+      localStorage.removeItem('selectedCar');
+    }
+
+    // Booking Form
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('successMessage').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('bookingForm').reset();
+        document.getElementById('successMessage').style.display = 'none';
+        document.getElementById('bookingName').value = user.name;
+        document.getElementById('bookingEmail').value = user.email;
+        if (user.phone) {
+          document.getElementById('bookingPhone').value = user.phone;
+        }
+      }, 3000);
+    });
+  </script>
+</body>
+</html>

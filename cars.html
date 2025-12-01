@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cars - AutoSphere</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">AutoSphere</div>
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="cars.html">Cars</a>
+      <a href="booking.html">Book Appointment</a>
+    </div>
+    <div class="user-info">
+      <span class="user-name" id="userName"></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <select id="brandFilter">
+        <option value="">All Brands</option>
+        <option value="Audi">Audi</option>
+        <option value="BMW">BMW</option>
+        <option value="Mercedes">Mercedes</option>
+        <option value="Tesla">Tesla</option>
+        <option value="Porsche">Porsche</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <select id="fuelFilter">
+        <option value="">All Fuel Types</option>
+        <option value="Petrol">Petrol</option>
+        <option value="Diesel">Diesel</option>
+        <option value="Electric">Electric</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <select id="transmissionFilter">
+        <option value="">All Transmission</option>
+        <option value="Automatic">Automatic</option>
+        <option value="Manual">Manual</option>
+      </select>
+    </div>
+    <button class="filter-btn" onclick="applyFilters()">Apply Filters</button>
+    <button class="filter-btn" onclick="resetFilters()">Reset</button>
+  </div>
+
+  <!-- Car Grid -->
+  <section id="cars" class="car-grid"></section>
+
+  <!-- Car Detail Modal -->
+  <div id="carModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <img id="modalImage" class="modal-image" src="" alt="">
+      <div class="modal-body">
+        <h2 id="modalName"></h2>
+        <div class="detail-row">
+          <span class="detail-label">Brand</span>
+          <span class="detail-value" id="modalBrand"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Fuel Type</span>
+          <span class="detail-value" id="modalFuel"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Transmission</span>
+          <span class="detail-value" id="modalTransmission"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Year</span>
+          <span class="detail-value" id="modalYear"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Price</span>
+          <span class="detail-value" id="modalPrice"></span>
+        </div>
+        <button class="book-btn" onclick="bookFromModal()">Book Test Drive</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Check if user is logged in
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user) {
+      window.location.href = 'signin.html';
+    } else {
+      document.getElementById('userName').textContent = user.name;
+    }
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'signin.html';
+    }
+
+    // Car Data - Expanded with 18 cars
+    const cars = [
+      // Audi
+      {
+        id: 1,
+        name: 'Audi A4 2023',
+        brand: 'Audi',
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹42,00,000',
+        image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800'
+      },
+      {
+        id: 2,
+        name: 'Audi Q7',
+        brand: 'Audi',
+        fuel: 'Diesel',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹88,00,000',
+        image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800'
+      },
+      {
+        id: 3,
+        name: 'Audi A6',
+        brand: 'Audi',
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        year: 2024,
+        price: '₹65,00,000',
+        image: 'https://hips.hearstapps.com/hmg-prod/images/2020-audi-a6-mmp-1-1567713400.jpg?crop=1.00xw:0.846xh;0,0.135xh&resize=1200:*'
+      },
+      {
+        id: 4,
+        name: 'Audi Q5',
+        brand: 'Audi',
+        fuel: 'Diesel',
+        transmission: 'Manual',
+        year: 2023,
+        price: '₹58,00,000',
+        image: 'https://www.topgear.com/sites/default/files/2025/03/Q5SB_District_green_metalic006_14850.jpg'
+      },
+      // BMW
+      {
+        id: 5,
+        name: 'BMW M3',
+        brand: 'BMW',
+        fuel: 'Petrol',
+        transmission: 'Manual',
+        year: 2023,
+        price: '₹55,00,000',
+        image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800'
+      },
+      {
+        id: 6,
+        name: 'BMW X5',
+        brand: 'BMW',
+        fuel: 'Diesel',
+        transmission: 'Automatic',
+        year: 2024,
+        price: '₹95,00,000',
+        image: 'https://imgd.aeplcdn.com/664x374/n/cw/ec/152681/x5-exterior-right-front-three-quarter-6.jpeg?isig=0&q=80'
+      },
+      {
+        id: 7,
+        name: 'BMW 5 Series',
+        brand: 'BMW',
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹72,00,000',
+        image: 'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?w=800'
+      },
+      {
+        id: 8,
+        name: 'BMW X3',
+        brand: 'BMW',
+        fuel: 'Diesel',
+        transmission: 'Manual',
+        year: 2024,
+        price: '₹68,00,000',
+        image: 'https://images.unsplash.com/photo-1616422285623-13ff0162193c?w=800'
+      },
+      // Mercedes
+      {
+        id: 9,
+        name: 'Mercedes C-Class',
+        brand: 'Mercedes',
+        fuel: 'Diesel',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹50,00,000',
+        image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800'
+      },
+      {
+        id: 10,
+        name: 'Mercedes E-Class',
+        brand: 'Mercedes',
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        year: 2024,
+        price: '₹78,00,000',
+        image: 'https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=800'
+      },
+      {
+        id: 11,
+        name: 'Mercedes GLC',
+        brand: 'Mercedes',
+        fuel: 'Diesel',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹75,00,000',
+        image: 'https://imgd.aeplcdn.com/1920x1080/n/cw/ec/178525/glc-exterior-right-rear-three-quarter-2.jpeg?isig=0&q=80&q=80'
+      },
+      {
+        id: 12,
+        name: 'Mercedes S-Class',
+        brand: 'Mercedes',
+        fuel: 'Petrol',
+        transmission: 'Manual',
+        year: 2024,
+        price: '₹1,60,00,000',
+        image: 'https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=800'
+      },
+      // Tesla
+      {
+        id: 13,
+        name: 'Tesla Model 3',
+        brand: 'Tesla',
+        fuel: 'Electric',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹48,00,000',
+        image: 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800'
+      },
+      {
+        id: 14,
+        name: 'Tesla Model S',
+        brand: 'Tesla',
+        fuel: 'Electric',
+        transmission: 'Automatic',
+        year: 2024,
+        price: '₹1,05,00,000',
+        image: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?w=800'
+      },
+      {
+        id: 15,
+        name: 'Tesla Model X',
+        brand: 'Tesla',
+        fuel: 'Electric',
+        transmission: 'Automatic',
+        year: 2024,
+        price: '₹1,15,00,000',
+        image: 'https://images.unsplash.com/photo-1571607388263-1044f9ea01dd?w=800'
+      },
+      // Porsche
+      {
+        id: 16,
+        name: 'Porsche 911',
+        brand: 'Porsche',
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹1,85,00,000',
+        image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'
+      },
+      {
+        id: 17,
+        name: 'Porsche Cayenne',
+        brand: 'Porsche',
+        fuel: 'Petrol',
+        transmission: 'Manual',
+        year: 2024,
+        price: '₹1,42,00,000',
+        image: 'https://imgd.aeplcdn.com/1920x1080/n/cw/ec/32951/cayenne-exterior-right-front-three-quarter-2.jpeg?isig=0&wm=1&q=80&q=80'
+      },
+      {
+        id: 18,
+        name: 'Porsche Macan',
+        brand: 'Porsche',
+        fuel: 'Diesel',
+        transmission: 'Automatic',
+        year: 2023,
+        price: '₹88,00,000',
+        image: 'https://images.unsplash.com/photo-1611651338412-8403fa6e3599?w=800'
+      }
+    ];
+
+    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+    let filteredCars = [...cars];
+
+    // Render Cars
+    function renderCars() {
+      const grid = document.getElementById('cars');
+      grid.innerHTML = filteredCars.map(car => `
+        <div class="car-card" onclick="showCarDetails(${car.id})">
+          <div style="position: relative;">
+            <img src="${car.image}" alt="${car.name}" class="car-image">
+            <button class="favorite-btn ${favorites.includes(car.id) ? 'active' : ''}" 
+                    onclick="toggleFavorite(${car.id}); event.stopPropagation();">
+              ♥
+            </button>
+          </div>
+          <div class="car-info">
+            <h3 class="car-name">${car.name}</h3>
+            <div class="car-specs">
+              <span class="spec-badge">${car.fuel}</span>
+              <span class="spec-badge">${car.transmission}</span>
+              <span class="spec-badge">${car.year}</span>
+            </div>
+            <div class="car-price">${car.price}</div>
+            <button class="view-btn">View Details</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Filters
+    function applyFilters() {
+      const brand = document.getElementById('brandFilter').value;
+      const fuel = document.getElementById('fuelFilter').value;
+      const transmission = document.getElementById('transmissionFilter').value;
+
+      filteredCars = cars.filter(car => {
+        return (!brand || car.brand === brand) &&
+               (!fuel || car.fuel === fuel) &&
+               (!transmission || car.transmission === transmission);
+      });
+      renderCars();
+    }
+
+    function resetFilters() {
+      document.getElementById('brandFilter').value = '';
+      document.getElementById('fuelFilter').value = '';
+      document.getElementById('transmissionFilter').value = '';
+      filteredCars = [...cars];
+      renderCars();
+    }
+
+    // Modal
+    function showCarDetails(id) {
+      const car = cars.find(c => c.id === id);
+      document.getElementById('modalImage').src = car.image;
+      document.getElementById('modalName').textContent = car.name;
+      document.getElementById('modalBrand').textContent = car.brand;
+      document.getElementById('modalFuel').textContent = car.fuel;
+      document.getElementById('modalTransmission').textContent = car.transmission;
+      document.getElementById('modalYear').textContent = car.year;
+      document.getElementById('modalPrice').textContent = car.price;
+      document.getElementById('carModal').style.display = 'flex';
+      
+      // Save selected car for booking
+      localStorage.setItem('selectedCar', car.name);
+    }
+
+    function closeModal() {
+      document.getElementById('carModal').style.display = 'none';
+    }
+
+    function bookFromModal() {
+      window.location.href = 'booking.html';
+    }
+
+    // Favorites
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('favorites', JSON.stringify(favorites));
+      renderCars();
+    }
+
+    // Initialize
+    renderCars();
+  </script>
+</body>
+</html>
+
+

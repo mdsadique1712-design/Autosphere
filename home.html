@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - AutoSphere</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">AutoSphere</div>
+    <div class="nav-links">
+      <a href="home.html">Home</a>
+      <a href="cars.html">Cars</a>
+      <a href="booking.html">Book Appointment</a>
+    </div>
+    <div class="user-info">
+      <span class="user-name" id="userName"></span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Find Your Dream Car</h1>
+      <p>Explore premium vehicles and book test drives instantly</p>
+      <button class="cta-btn" onclick="window.location.href='cars.html'">Explore Cars</button>
+    </div>
+  </section>
+
+  <script>
+    // Check if user is logged in
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user) {
+      window.location.href = 'signin.html';
+    } else {
+      document.getElementById('userName').textContent = user.name;
+    }
+
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.href = 'signin.html';
+    }
+  </script>
+</body>
+</html>
